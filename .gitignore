@@ -1,0 +1,33 @@
+# Local source material: permission to redistribute is not established
+/private_reference/
+/data/raw/
+/02_data_cleaning/cleaned_csvs/
+/03_sql_database/*.db
+/03_sql_database/05_query_validation_results.md
+/05_power_bi/HOMIGO_Intelligence_Dashboard.html
+/07_business_reporting_and_portfolio/HOMIGO_Executive_Recommendations.pdf
+/07_business_reporting_and_portfolio/Business_Recommendations_Report.md
+/07_business_reporting_and_portfolio/Interview_Prep_Guide.md
+/07_business_reporting_and_portfolio/Project_Completion_Checklist.md
+/screenshots/
+/outputs/
+/docs/assets/full-dashboard.html
+# Credentials and runtime artifacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.sqlite*
+*.db
+*.py[cod]
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

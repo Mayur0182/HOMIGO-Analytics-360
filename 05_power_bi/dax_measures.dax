@@ -1,0 +1,157 @@
+// ============================================================================
+// HOMIGO Intelligence — Pune Real Estate Analytics
+// 45 Production-Ready DAX Measures for Power BI Desktop
+// Star Schema: dim_locality, dim_pincode, source_manifest -> 6 Fact Tables
+// ============================================================================
+
+// --- 1. VOLUME & SAMPLE COVERAGE (8 Measures) ---
+Total Observations =
+    COUNTROWS(sale_listings) + COUNTROWS(sale_benchmark) +
+    COUNTROWS(rental_listings) + COUNTROWS(rental_benchmark) +
+    COUNTROWS(rera_projects) + COUNTROWS(postal_places)
+
+Sale Observations = COUNTROWS(sale_listings) + COUNTROWS(sale_benchmark)
+Sale Listings 2026 = COUNTROWS(sale_listings)
+Sale Benchmark 2025 = COUNTROWS(sale_benchmark)
+Rental Observations = COUNTROWS(rental_listings) + COUNTROWS(rental_benchmark)
+Rental Listings 2025 = COUNTROWS(rental_listings)
+Historical Rentals 2021 = COUNTROWS(rental_benchmark)
+Postal Places Count = COUNTROWS(postal_places)
+
+// --- 2. SALE PRICING & AFFORDABILITY (10 Measures) ---
+Average Asking Price (2026) = AVERAGE(sale_listings[asking_price_inr])
+Median Asking Price (2026) = MEDIAN(sale_listings[asking_price_inr])
+Average Asking Price (2025 Benchmark) = AVERAGE(sale_benchmark[asking_price_inr])
+Median Asking Price (2025 Benchmark) = MEDIAN(sale_benchmark[asking_price_inr])
+Avg Price per Carpet SqFt (2026) = AVERAGE(sale_listings[asking_price_per_carpet_sqft])
+Median Price per Carpet SqFt (2026) = MEDIAN(sale_listings[asking_price_per_carpet_sqft])
+Avg Price per SqFt (2025 Benchmark) = AVERAGE(sale_benchmark[asking_price_per_sqft])
+Sale Price P75 (2026) = PERCENTILE.INC(sale_listings[asking_price_inr], 0.75)
+Sale Price P25 (2026) = PERCENTILE.INC(sale_listings[asking_price_inr], 0.25)
+Sale Price IQR (2026) = [Sale Price P75 (2026)] - [Sale Price P25 (2026)]
+
+// --- 3. RENTAL PRICING & FURNISHING PREMIUM (10 Measures) ---
+Average Monthly Rent (2025) = AVERAGE(rental_listings[monthly_asking_rent_inr])
+Median Monthly Rent (2025) = MEDIAN(rental_listings[monthly_asking_rent_inr])
+Median Monthly Rent (2021 Historical) = MEDIAN(rental_benchmark[monthly_asking_rent_inr])
+Average Rent per SqFt (2025) = AVERAGE(rental_listings[rent_per_sqft])
+Median Rent per SqFt (2025) = MEDIAN(rental_listings[rent_per_sqft])
+
+Furnished Median Rent =
+CALCULATE(
+    [Median Monthly Rent (2025)],
+    rental_listings[furnishing] = "Furnished"
+)
+
+Unfurnished Median Rent =
+CALCULATE(
+    [Median Monthly Rent (2025)],
+    rental_listings[furnishing] = "Unfurnished"
+)
+
+Furnishing Premium % =
+DIVIDE([Furnished Median Rent] - [Unfurnished Median Rent], [Unfurnished Median Rent])
+
+Rental Share Under 25K % =
+DIVIDE(
+    CALCULATE(COUNTROWS(rental_listings), rental_listings[monthly_asking_rent_inr] < 25000),
+    COUNTROWS(rental_listings)
+)
+
+Indicative Gross Rental Yield % =
+VAR AnnualRent = [Median Monthly Rent (2025)] * 12
+VAR SalePrice = [Median Asking Price (2026)]
+RETURN
+IF(
+    [Sale Listings 2026] >= 5 && [Rental Listings 2025] >= 5,
+    DIVIDE(AnnualRent, SalePrice),
+    BLANK()
+)
+
+// --- 4. MAHARERA SUPPLY & COMPLETION RISK (11 Measures) ---
+Registered Projects = DISTINCTCOUNT(rera_projects[rera_id])
+
+Completed Projects =
+CALCULATE([Registered Projects], rera_projects[status] = "completed")
+
+Ongoing Projects =
+CALCULATE([Registered Projects], rera_projects[status] IN {"ongoing", "ongoing_extended"})
+
+Lapsed Projects =
+CALCULATE([Registered Projects], rera_projects[status] = "lapsed")
+
+Abeyance Projects =
+CALCULATE([Registered Projects], rera_projects[status] = "abeyance")
+
+Completion Rate % = DIVIDE([Completed Projects], [Registered Projects])
+
+Extended Projects =
+CALCULATE(
+    [Registered Projects],
+    FILTER(
+        rera_projects,
+        NOT(ISBLANK(rera_projects[original_completion])) &&
+        NOT(ISBLANK(rera_projects[proposed_completion])) &&
+        rera_projects[proposed_completion] > rera_projects[original_completion]
+    )
+)
+
+Project Extension Rate % =
+DIVIDE(
+    [Extended Projects],
+    CALCULATE(
+        [Registered Projects],
+        NOT(ISBLANK(rera_projects[original_completion])),
+        NOT(ISBLANK(rera_projects[proposed_completion]))
+    )
+)
+
+Avg Extension Days =
+AVERAGEX(
+    FILTER(
+        rera_projects,
+        rera_projects[proposed_completion] > rera_projects[original_completion]
+    ),
+    DATEDIFF(rera_projects[original_completion], rera_projects[proposed_completion], DAY)
+)
+
+Median Extension Days =
+MEDIANX(
+    FILTER(
+        rera_projects,
+        rera_projects[proposed_completion] > rera_projects[original_completion]
+    ),
+    DATEDIFF(rera_projects[original_completion], rera_projects[proposed_completion], DAY)
+)
+
+Taluka Market Share % =
+DIVIDE(
+    [Registered Projects],
+    CALCULATE([Registered Projects], ALL(rera_projects[taluka]))
+)
+
+// --- 5. DYNAMIC TITLES & DATA QUALITY (6 Measures) ---
+Dynamic Locality Title =
+VAR SelectedLoc = SELECTEDVALUE(dim_locality[locality_name], "All Pune Localities")
+RETURN "HOMIGO Market Intelligence — " & SelectedLoc
+
+Sale Missing Carpet Area % =
+DIVIDE(
+    CALCULATE(COUNTROWS(sale_listings), ISBLANK(sale_listings[carpet_sqft])),
+    COUNTROWS(sale_listings)
+)
+
+Rental 2021 Missing Area % =
+DIVIDE(
+    CALCULATE(COUNTROWS(rental_benchmark), ISBLANK(rental_benchmark[area_sqft_unspecified])),
+    COUNTROWS(rental_benchmark)
+)
+
+RERA Missing Total Units % =
+DIVIDE(
+    CALCULATE(COUNTROWS(rera_projects), ISBLANK(rera_projects[total_units])),
+    COUNTROWS(rera_projects)
+)
+
+Active Localities Count = DISTINCTCOUNT(dim_locality[locality_key])
+Active Pincodes Count = DISTINCTCOUNT(dim_pincode[pincode])

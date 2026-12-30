@@ -1,0 +1,9 @@
+# Methodology and interpretation
+
+- Separate undated snapshots by source; counts combine observations of different grains, not unique properties. Median price differences cannot establish appreciation. District registrations include areas beyond Pune city.
+- Asking prices are not closed transactions, and listing counts do not measure demand, liquidity or absorption. The unadjusted furnished premium is an association, not causal or guaranteed cash flow.
+- RERA proposed-date extensions are not observed completion delays. 6,959 / 14,682 is 47.4%; validate the denominator when filtering missing date pairs. Public registration status is a snapshot, not a real-time risk signal.
+- The original model report uses random held-out tests. Train-group target encoding includes each training row's own label in its group median, even though held-out labels are excluded. It is not true out-of-fold encoding; use cross-fitting and grouped/time-based validation before decision-making. Original baseline R² is -0.0009 for sale and -0.0020 for rent, not exactly zero. Sale Random Forest has higher reported R² than Gradient Boosting; GB has slightly lower reported MAE.
+- Custom NumPy/SciPy algorithms implement tree ensembles, ridge regression, K-means and isolation-path logic. K-means uses random initialization, not verified K-means++. Scores are reproduced from the supplied report, not retested here.
+- The original SQL validation report records 100 PASS outcomes against SQLite. MySQL-specific schema, functions and procedures require independent MySQL testing; no new 100-query execution was done for the packaging run.
+- The source package reports 45 DAX measures and an eight-page HTML dashboard. Power BI native report and desktop testing are not supplied. Historical reports may make stronger claims than warranted; treat these notes as qualifications.

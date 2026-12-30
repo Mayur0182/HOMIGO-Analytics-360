@@ -1,0 +1,21 @@
+{
+  "source_zip_sha256": "4d63cba6afd84115a43bcd32da8e38e19a7f7f8fa3adc42ca5131b270c20e1a2",
+  "cleaned_csv_rows": {
+    "source_manifest": 6,
+    "sale_benchmark": 2400,
+    "sale_listings": 927,
+    "rental_benchmark": 16042,
+    "postal_places": 791,
+    "rental_listings": 1779,
+    "dim_locality": 1628,
+    "dim_pincode": 196,
+    "rera_projects": 14682
+  },
+  "sqlite_integrity": "ok",
+  "heuristic_text_scan_matches": [],
+  "scope": "Source text files, CSVs, notebook JSON and HTML; PDF and DB binary content not credential-scanned. No live model or MySQL verification.",
+  "eda_code_execution": "6/6 code bodies executed successfully with supplied CSVs using Python 3.12 (not Jupyter UI); outputs not committed",
+  "sql_numbered_queries": 100,
+  "git_staging_test": "42 candidate files staged; no private archive, cleaned CSVs, database, full HTML dashboard, PDF or local outputs staged",
+  "dashboard_render": "Original browser unavailable; generated and visually checked 2 static aggregate previews; screenshot script included but not executed"
+}
